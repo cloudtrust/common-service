@@ -31,6 +31,7 @@ type RealmConfiguration struct {
 	ShowMailEditing                         *bool             `json:"show_mail_editing,omitempty"`
 	ShowAccountDeletionButton               *bool             `json:"show_account_deletion_button,omitempty"`
 	ShowIDPLinksTab                         *bool             `json:"show_idplinks_tab,omitempty"`
+	PasskeysEnabled                         *bool             `json:"passkeys_enabled,omitempty"`
 	SelfServiceDefaultTab                   *string           `json:"self_service_default_tab,omitempty"`
 	AllowedBackURL                          *string           `json:"allowed_back_url,omitempty"` // DEPRECATED
 	AllowedBackURLs                         []string          `json:"allowed_back_urls,omitempty"`
