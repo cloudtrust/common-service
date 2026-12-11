@@ -9,11 +9,12 @@ import (
 )
 
 const (
-	selectBothConfigsStmt  = `SELECT configuration, admin_configuration FROM realm_configuration WHERE realm_id = ? AND configuration IS NOT NULL AND admin_configuration IS NOT NULL`
-	selectConfigStmt       = `SELECT configuration FROM realm_configuration WHERE realm_id = ? AND configuration IS NOT NULL`
-	selectAdminConfigStmt  = `SELECT admin_configuration FROM realm_configuration WHERE realm_id = ? AND admin_configuration IS NOT NULL`
-	selectContextKeyConfig = `SELECT id, label, identities_realm, customer_realm, configuration, is_register_default FROM context_key_configuration WHERE id=IFNULL(?, id) AND customer_realm=IFNULL(?, customer_realm)`
-	selectAllAuthzStmt     = `SELECT realm_id, group_name, action, target_realm_id, target_group_name FROM authorizations;`
+	selectBothConfigsStmt                    = `SELECT configuration, admin_configuration FROM realm_configuration WHERE realm_id = ? AND configuration IS NOT NULL AND admin_configuration IS NOT NULL`
+	selectConfigStmt                         = `SELECT configuration FROM realm_configuration WHERE realm_id = ? AND configuration IS NOT NULL`
+	selectAdminConfigStmt                    = `SELECT admin_configuration FROM realm_configuration WHERE realm_id = ? AND admin_configuration IS NOT NULL`
+	selectContextKeyConfig                   = `SELECT id, label, identities_realm, customer_realm, configuration, is_register_default FROM context_key_configuration WHERE id=IFNULL(?, id) AND customer_realm=IFNULL(?, customer_realm)`
+	selectContextKeyConfigForIdentitiesRealm = `SELECT id, label, identities_realm, customer_realm, configuration, is_register_default FROM context_key_configuration WHERE id=? AND identities_realm=?`
+	selectAllAuthzStmt                       = `SELECT realm_id, group_name, action, target_realm_id, target_group_name FROM authorizations;`
 )
 
 // ConfigurationReaderDBModule struct
@@ -147,6 +148,18 @@ func (c *ConfigurationReaderDBModule) GetDefaultContextKeyForCustomerRealm(ctx c
 // GetContextKey gets a context from a given realm and context key
 func (c *ConfigurationReaderDBModule) GetContextKey(ctx context.Context, ctxKeyID string, customerRealm string) (RealmContextKey, error) {
 	return c.getSingleContextKey(ctx, &ctxKeyID, &customerRealm)
+}
+
+// GetContextKeyForIdentitiesRealm gets a context key from its identifier and its identities realm
+func (c *ConfigurationReaderDBModule) GetContextKeyForIdentitiesRealm(ctx context.Context, ctxKeyID string, identitiesRealm string) (RealmContextKey, error) {
+	row := c.db.QueryRow(selectContextKeyConfigForIdentitiesRealm, ctxKeyID, identitiesRealm)
+	ctxKeyConf, err := c.scanContextKeyConfiguration(row)
+	if err != nil {
+		c.logger.Warn(ctx, "msg", "Can't get context key configuration", "identitiesRealm", identitiesRealm, "err", err.Error())
+		return RealmContextKey{}, err
+	}
+
+	return ctxKeyConf, nil
 }
 
 func (c *ConfigurationReaderDBModule) getSingleContextKey(ctx context.Context, ctxKeyID *string, customerRealm *string) (RealmContextKey, error) {
