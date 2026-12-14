@@ -8,7 +8,7 @@ require (
 	github.com/go-kit/log v0.2.1
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/golang/mock v1.6.0
-	github.com/google/flatbuffers v25.12.19+incompatible
+	github.com/google/flatbuffers v26.12.11+incompatible
 	github.com/gorilla/mux v1.8.1
 	github.com/nyaruka/phonenumbers/v2 v2.1.1
 	github.com/pkg/errors v0.9.1
