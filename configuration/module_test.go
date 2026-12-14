@@ -196,6 +196,13 @@ func TestGetContextKeyConfiguration(t *testing.T) {
 			var _, err = module.GetContextKey(ctx, ctxKeyID, customerRealm)
 			assert.Equal(t, sql.ErrNoRows, err)
 		})
+		t.Run("Get for identities realm", func(t *testing.T) {
+			var identitiesRealm = "identities-realm"
+			mocks.db.EXPECT().QueryRow(selectContextKeyConfigForIdentitiesRealm, ctxKeyID, identitiesRealm).Return(mocks.sqlRow)
+			mocks.sqlRow.EXPECT().Scan(gomock.Any()).Return(sql.ErrNoRows)
+			var _, err = module.GetContextKeyForIdentitiesRealm(ctx, ctxKeyID, identitiesRealm)
+			assert.Equal(t, sql.ErrNoRows, err)
+		})
 	})
 
 	// Now, all scenarii will be executed such as query always returns a sqlRows value
@@ -270,6 +277,21 @@ func TestGetContextKeyConfiguration(t *testing.T) {
 		})
 		var _, err = module.GetContextKeyByID(ctx, "the-id")
 		assert.Nil(t, err)
+	})
+	t.Run("GetForIdentitiesRealm success", func(t *testing.T) {
+		mocks.db.EXPECT().QueryRow(selectContextKeyConfigForIdentitiesRealm, "uuid1", "identities-realm").Return(mocks.sqlRow)
+		mocks.sqlRow.EXPECT().Scan(gomock.Any()).DoAndReturn(func(dest ...any) error {
+			*(dest[0]).(*string) = "uuid1"
+			*(dest[1]).(*string) = "label1"
+			*(dest[2]).(*string) = "identities-realm"
+			*(dest[3]).(*string) = customerRealm
+			*(dest[4]).(*string) = "{}"
+			return nil
+		})
+		var res, err = module.GetContextKeyForIdentitiesRealm(ctx, "uuid1", "identities-realm")
+		assert.Nil(t, err)
+		assert.Equal(t, "uuid1", res.ID)
+		assert.Equal(t, "identities-realm", res.IdentitiesRealm)
 	})
 }
 
